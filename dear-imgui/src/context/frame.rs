@@ -200,20 +200,7 @@ dear-imgui-winit::WinitPlatform::prepare_frame().",
     #[doc(alias = "Render", alias = "GetDrawData")]
     pub fn render(&mut self) -> crate::render::RenderedFrame<'_> {
         let draw_data = self.render_raw();
-        let renderer_has_textures = unsafe {
-            let io = self.io_ptr("Context::render()");
-            ((*io).BackendFlags & sys::ImGuiBackendFlags_RendererHasTextures as i32) != 0
-        };
-        let (epoch, requests) = if renderer_has_textures {
-            let (epoch, requests) = self
-                .begin_synchronous_render(draw_data.as_ptr().cast_const())
-                .unwrap_or_else(|error| {
-                    panic!("Context::render() requires an active synchronous renderer consumer: {error}")
-                });
-            (Some(epoch), requests)
-        } else {
-            (None, Vec::new())
-        };
+        let (epoch, requests) = (None, Vec::new());
         crate::render::RenderedFrame::new(self, draw_data, epoch, requests)
     }
 
